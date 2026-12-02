@@ -127,7 +127,7 @@ class NeuralBandit3:
         self.exp3s = [Exp3(len(self.models), gamma_model) for _ in range(n_arms)]
         self._last = None
 
-    def _thompson_action_probabilities(self, context, scores, chosen):
+    def _thompson_probabilities(self, context, scores, chosen):
         features = np.append(np.asarray(context, dtype=np.float64), 1.0)
         n_samples = self.models[0].thompson.n_samples
         means = np.empty(self.K)
@@ -157,7 +157,7 @@ class NeuralBandit3:
                 scores[k] = self.models[m].nets[k](x).item()
             chosen.append((m, model_probs[m]))
         if self.exploration == "thompson":
-            action_probs = self._thompson_action_probabilities(context, scores, chosen)
+            action_probs = self._thompson_probabilities(context, scores, chosen)
         else:
             k_hat = int(np.argmax(scores))
             action_probs = np.full(self.K, self.gamma / self.K)

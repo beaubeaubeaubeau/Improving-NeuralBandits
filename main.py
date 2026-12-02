@@ -4,11 +4,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 SEED = 0
-ROUNDS = 10000
-N_RUNS = 3
+ROUNDS = 100000
+N_RUNS = 5
 GAMMA = 0.005
 GAMMA_MODEL = 0.1
-DRIFT_EVERY = None
+DRIFT_EVERY = 25000
 N_ARMS = 7
 N_CONTINUOUS = 10
 GRID = [(h, lr) for h in (1, 5, 25, 50, 100) for lr in (0.01, 0.1, 1.0)]
@@ -58,7 +58,7 @@ if __name__ == "__main__":
                 totals[name] += 1 - reward
                 regret[name][t] = totals[name]
 
-            if (t + 1) % 1000 == 0:
+            if (t + 1) % 10000 == 0:
                 print(f"run {run + 1}/{N_RUNS} round {t + 1}: " + ", ".join(
                     f"{name} acc={1 - r / (t + 1):.3f}" for name, r in totals.items()))
 
@@ -81,3 +81,4 @@ if __name__ == "__main__":
     plt.tight_layout()
     plt.savefig("cumulative_regret.png", dpi=150)
     plt.show()
+    np.savez("curves_100k.npz", **{name: np.array(runs) for name, runs in curves.items()})
